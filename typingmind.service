@@ -1,0 +1,42 @@
+# Systemd service file for TypingMind
+# This is an example service file for systems that use systemd (alternative to PM2)
+#
+# Installation:
+# 1. Copy this file to /etc/systemd/system/typingmind.service
+# 2. Update the paths and user in this file
+# 3. Run: sudo systemctl daemon-reload
+# 4. Run: sudo systemctl enable typingmind
+# 5. Run: sudo systemctl start typingmind
+#
+# Note: Most Synology NAS systems don't use systemd, so this is mainly for reference
+# or for deploying on other Linux systems
+
+[Unit]
+Description=TypingMind Static Web Server
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/volume1/web/typingmind
+ExecStart=/usr/bin/npx http-server ./src/ -p 3000 --cors
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=typingmind
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/volume1/web/typingmind/logs
+
+# Resource limits
+LimitNOFILE=65536
+MemoryLimit=500M
+
+[Install]
+WantedBy=multi-user.target
